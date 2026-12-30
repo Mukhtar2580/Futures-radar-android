@@ -20,3 +20,4 @@ Open `index.html` in a modern browser with an internet connection.
 - It does not place trades.
 - Signals and confidence scores are rule-based indicators, not verified win probabilities or guarantees.
 - Keep the page open for live updates. Mobile browsers may pause background tabs.
+Futures Radar Android - Deployment update
