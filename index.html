@@ -264,3 +264,25 @@ function renderSignal(){
  if(Number.isFinite(m.funding)){if(m.funding>.0003)ev.push('Funding positive/elevated: long crowding risk; not a buy signal');else if(m.funding<-.0003)ev.push('Funding negative/elevated: short crowding risk; not a sell signal');else ev.push('Funding near neutral')}
  let ready=flowReady&&oiReady,dir=!ready?'Waiting for confirmation':score>=2?'Bullish pressure':score<=-2?'Bearish pressure':'Mixed / no clear edge';$('direction').textContent=dir;$('direction').className='section '+(dir==='Bullish pressure'?'up':dir==='Bearish pressure'?'down':'warn');let strength=ready?Math.min(90,50+Math.abs(score)*10):30;$('bar').style.width=strength+'%';$('bar').style.background=dir==='Bullish pressure'?'var(--green)':dir==='Bearish pressure'?'var(--red)':'var(--amber)';$('score').textContent='Directional score '+(score>0?'+':'')+score+' · data completeness '+(ready?'confirmed':'incomplete')+' · NOT win probability.';$('evidence').innerHTML=ev.map(x=>'• '+x).join('<br>')+'<br>• Last 5m CVD: '+money(z.buy-z.sell)+'<br>• Last 5m taker buy/sell: '+(z.sell?(z.buy/z.sell).toFixed(2)+' : 1':'not available')+'<br>• Binance OI: '+(o.contracts?num(o.contracts)+' contracts':'unavailable')+'<br>• Bybit funding: '+(Number.isFinite(S.byTicker[s]?.funding)?(S.byTicker[s].funding*100).toFixed(5)+'%':'unavailable');
  let q=S.klines[s+'_5m']?.bias,r=S.klines[s+'_15m']?.bias,h=S.klines[s+'_1h']?.bias;[['sigTf5',q?.side],['sigTf15',r?.side],['sigTf60',h?.side]].forEach(([id,v])=>{$(id).textContent=v||'WAIT';$(id).className=v==='LONG'?'up':v==='SHORT'?'down':'warn'});let agree=q&&r&&h&&q.side===r.side&&r.side===h.side&&q.side!=='WAIT';$('sigFinal').textContent=agree?q.side:'WAIT';$('sigFinal').className=ag
+}
+function renderHealth(){
+ const bn=S.wsRef.bn,by=S.wsRef.by;
+ const wsState=w=>!w?'offline':w.readyState===WebSocket.OPEN?'connected':w.readyState===WebSocket.CONNECTING?'connecting':'closing';
+ $('health').innerHTML='Binance WebSocket: <b class="'+(S.ws.bn?'up':'warn')+'">'+wsState(bn)+'</b><br>Binance trade messages: '+S.msg.bn+' · last '+(S.lastMsg.bn?new Date(S.lastMsg.bn).toLocaleTimeString():'none')+'<br>Bybit WebSocket: <b class="'+(S.ws.by?'up':'warn')+'">'+wsState(by)+'</b><br>Bybit trade messages: '+S.msg.by+' · last '+(S.lastMsg.by?new Date(S.lastMsg.by).toLocaleTimeString():'none')+'<br>Binance OI symbols: '+Object.keys(S.bnOi).filter(k=>S.bnOi[k].time).length+'/'+coins.length+'<br>OI collection: '+(S.oiBusy?S.oiDone+'/'+S.oiTotal+' ('+Math.round(100*S.oiDone/Math.max(1,S.oiTotal))+'%)':'idle')+'<br>Binance valid symbols: '+(S.bnValid?coins.filter(k=>S.bnValid.has(k)).length+'/100':'checking…')+' · unsupported: '+(S.bnValid?S.bnUnsupported.length:'—')+'<br>Binance/Bybit REST: '+(S.bnTicker.BTCUSDT?'ticker received':'pending')+' / '+(S.byTicker.BTCUSDT?'ticker received':'pending')+'<br>Automatic scanner: '+(S.autoBusy?'running':(S.autoLast?new Date(S.autoLast).toLocaleTimeString():'waiting'))+' · candle cache '+Object.keys(S.klines).length+'<br>Internet: '+navigator.onLine+'<br><br>Recent errors:<br>'+(S.errors.slice(-10).join('<br>')||'No recent errors recorded.')
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['home','scan','signals','help'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))});
+$('pick').onchange=e=>choose(e.target.value);$('sigPick').onchange=renderSignal;$('filter').oninput=renderRows;$('refresh').onclick=()=>{refreshRest();refreshOi()};
+init();status();renderHealth();
+loadBinanceSymbols().then(()=>connectBinance()).catch(e=>{logError('Binance symbol discovery: '+e.message);connectBinance()});
+connectBybit();keepBybitAlive();refreshRest();refreshOi();
+setInterval(refreshRest,15000);
+setInterval(refreshOi,45000);
+setTimeout(updateAutoScan,12000);
+setInterval(updateAutoScan,90000);
+setInterval(()=>{renderFlow();render()},4000);
+window.addEventListener('online',()=>{connectBinance();connectBybit();refreshRest();refreshOi()});
+window.addEventListener('offline',()=>{S.ws.bn=false;S.ws.by=false;status();renderHealth()});
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden){connectBinance();connectBybit();refreshRest();if(!S.oiBusy)refreshOi()}
+});
+</script></body></html>
