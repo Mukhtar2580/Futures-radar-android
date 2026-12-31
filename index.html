@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><title>Futures Radar v4.2 · All Factors</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--p:#131e30;--p2:#1a2940;--line:#2b3b53;--muted:#9baac0;--fg:#eef4fc;--green:#39d99a;--red:#ff707d;--amber:#f2c66d;--blue:#7eb3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:3;background:#0b1220f2;padding:14px;border-bottom:1px solid var(--line)}.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.brand{font-size:20px;font-weight:800}.sub,.small,.muted{font-size:11px;color:var(--muted)}.status{font-size:10px;padding:6px 9px;border:1px solid var(--line);border-radius:20px;color:var(--amber)}.status.ok{color:var(--green);border-color:#28694f}
+nav{display:flex;gap:7px;overflow:auto;padding-top:11px}button,select,input{font:inherit}nav button,.ctrl button{border:1px solid var(--line);background:var(--p);color:var(--muted);border-radius:9px;padding:8px 11px;white-space:nowrap}nav button.active,.primary{background:#24558c;color:white;border-color:#24558c}
+main{max-width:900px;margin:auto;padding:13px 11px 28px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{background:var(--p);border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0}.label{font-size:10px;color:var(--muted)}.value{font-size:19px;font-weight:750;margin-top:5px;overflow-wrap:anywhere}.small{margin-top:4px}.section{font-size:15px;font-weight:750;margin:18px 2px 9px}.up{color:var(--green)}.down{color:var(--red)}.warn{color:var(--amber)}
+.ctrl{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.ctrl select,.ctrl input{background:var(--p2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px;max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:11px}th,td{padding:9px 5px;border-bottom:1px solid #26364d;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--muted)}tr.selected{background:#20334c}.coin{font-weight:750}.hidden{display:none}.pill{display:inline-block;padding:4px 7px;background:#273a54;border-radius:7px;font-size:10px}.detailgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.detail{background:var(--p2);padding:10px;border-radius:9px}.detail b{display:block;font-size:15px;margin-top:4px}.bar{height:7px;background:#29384e;border-radius:8px;overflow:hidden;margin:9px 0}.bar i{display:block;height:100%;width:50%;background:var(--amber)}.notice{padding:10px;background:#302817;border:1px solid #705b2c;color:#f5d99d;border-radius:9px;font-size:11px;line-height:1.5;margin-top:10px}.note{font-size:11px;line-height:1.55;color:var(--muted)}.detail b.up{color:var(--green)}.detail b.down{color:var(--red)}.detail b.warn{color:var(--amber)}.footer{font-size:10px;color:var(--muted);line-height:1.5;padding:15px 2px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.detailgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head><body>
+<header><div class="top"><div><div class="brand">◈ Futures Radar v4.2</div><div class="sub">Binance + Bybit · public futures data</div></div><div id="status" class="status">CONNECTING…</div></div>
+<nav><button class="active" data-tab="home">Overview</button><button data-tab="scan">Coin scanner</button><button data-tab="signals">Long / Short</button><button data-tab="help">Data status</button></nav></header>
+<main>
+<section id="home">
+<div class="grid">
+<div class="card"><div class="label">BTC PRICE · BINANCE</div><div class="value" id="btcPrice">—</div><div class="small" id="btcChange">Waiting for ticker</div></div>
+<div class="card"><div class="label">BTC 24H FUTURES VOLUME</div><div class="value" id="btcVol">—</div><div class="small">Binance quote volume (USDT)</div></div>
+<div class="card"><div class="label">BTC OPEN INTEREST</div><div class="value" id="btcOi">—</div><div class="small" id="btcOiTime">Exchange comparison pending</div></div>
+<div class="card"><div class="label">BTC FUNDING</div><div class="value" id="btcFunding">—</div><div class="small" id="fundingTime">Binance / Bybit</div></div>
+</div>
+<div class="section">BTC order flow · rolling last 5 minutes</div><div class="grid">
+<div class="card"><div class="label">BUYER-AGGRESSOR VOLUME</div><div class="value up" id="buy">—</div><div class="small" id="buyCount">Trades: 0</div></div>
+<div class="card"><div class="label">SELLER-AGGRESSOR VOLUME</div><div class="value down" id="sell">—</div><div class="small" id="sellCount">Trades: 0</div></div>
+<div class="card"><div class="label">ROLLING CVD</div><div class="value" id="cvd">—</div><div class="small">Rolling 5-minute window · combined exchanges</div></div>
+<div class="card"><div class="label">TAKER BUY / SELL</div><div class="value" id="ratio">—</div><div class="small">Combined aggressor volume ratio</div></div>
+</div><div class="small" id="flowBreakdown" style="margin:8px 2px">Exchange breakdown loading…</div>
+<div class="section">BTC OI change</div><div class="grid"><div class="card"><div class="label">BINANCE OI CHANGE · 1M</div><div class="value" id="oi1">—</div></div><div class="card"><div class="label">BINANCE OI CHANGE · 5M</div><div class="value" id="oi5">—</div></div><div class="card"><div class="label">BINANCE OI CHANGE · 15M</div><div class="value" id="oi15">—</div></div><div class="card"><div class="label">BYBIT OI CHANGE · 5M</div><div class="value" id="byoi5">—</div></div></div>
+<div class="section">Exchange comparison · BTC</div><div class="card"><table><thead><tr><th>Exchange</th><th>Price</th><th>OI</th><th>Funding</th><th>Trade msgs</th></tr></thead><tbody id="exchangeRows"></tbody></table><div class="small">OI values are exchange-reported; contracts may use different units.</div></div>
+<div class="section">Automatic coin selection · ALL FACTORS · multi-timeframe confirmation</div>
+<div class="card" id="autoCard"><div class="top"><div><div class="label">BEST AVAILABLE SETUP</div><div class="value" id="autoCoin">Scanning 100 coins…</div><div class="small" id="autoReason">Waiting for sufficient market data</div></div><div class="pill" id="autoSide">WAIT</div></div>
+<div class="detailgrid"><div class="detail"><span class="label">5 minutes</span><b id="tf5">WAIT</b></div><div class="detail"><span class="label">15 minutes</span><b id="tf15">WAIT</b></div><div class="detail"><span class="label">1 hour</span><b id="tf60">WAIT</b></div><div class="detail"><span class="label">Confidence score</span><b id="autoScore">— / 100</b></div></div>
+<div class="small" id="autoUpdated">Scanner starting…</div><div class="small" id="autoFactors">Factor breakdown waiting…</div><div class="notice" id="autoWarning">No trade signal is issued until price, volume, OI/funding and timeframe data pass completeness checks.</div></div>
+<div class="section">Entry planning · selected automatic setup</div><div class="card"><div class="detailgrid"><div class="detail"><span class="label">Entry reference</span><b id="planEntry">—</b></div><div class="detail"><span class="label">Stop loss</span><b id="planSL">—</b></div><div class="detail"><span class="label">TP1</span><b id="planTP1">—</b></div><div class="detail"><span class="label">TP2</span><b id="planTP2">—</b></div><div class="detail"><span class="label">TP3</span><b id="planTP3">—</b></div><div class="detail"><span class="label">Risk / Reward</span><b id="planRR">—</b></div></div><div class="small" id="planNote">Planning appears only when sufficient candle and market data is available.</div></div>
+<div class="section">Selected coin</div><div class="card"><div class="ctrl"><select id="pick"></select><span class="pill" id="coinStatus">Waiting</span></div><div class="detailgrid">
+<div class="detail"><span class="label">Binance price</span><b id="pPrice">—</b></div><div class="detail"><span class="label">24h change</span><b id="pChange">—</b></div>
+<div class="detail"><span class="label">Binance OI</span><b id="pOi">—</b></div><div class="detail"><span class="label">Binance funding</span><b id="pFunding">—</b></div></div><div class="small" id="pTime">Waiting for data…</div></div>
+</section>
+<section id="scan" class="hidden"><div class="section">BTC + 99 altcoins · Binance</div><div class="ctrl"><input id="filter" placeholder="Search coin"><button class="primary" id="refresh">Refresh data</button></div><div class="card" style="margin-top:9px;overflow:auto;padding:7px"><table><thead><tr><th>Coin</th><th>Price</th><th>24h %</th><th>OI value</th><th>Funding</th><th>Bybit</th></tr></thead><tbody id="rows"></tbody></table></div><p class="note">Bybit column shows its latest price when available. OI value estimates use reported open-interest quantity × last price; contract specifications differ.</p></section>
+<section id="signals" class="hidden"><div class="section">Directional pressure assessment</div><div class="card"><div class="ctrl"><select id="sigPick"></select><span class="pill">Rule-based score</span></div><div class="section" id="direction">Collecting data…</div><div class="bar"><i id="bar"></i></div><div class="small" id="score">Waiting for evidence.</div><div class="section">Evidence</div><div class="note" id="evidence">Waiting for trades and OI history.</div><div class="section">Multi-timeframe check</div><div class="detailgrid"><div class="detail"><span class="label">5m</span><b id="sigTf5">WAIT</b></div><div class="detail"><span class="label">15m</span><b id="sigTf15">WAIT</b></div><div class="detail"><span class="label">1h</span><b id="sigTf60">WAIT</b></div><div class="detail"><span class="label">Setup status</span><b id="sigFinal">WAIT</b></div></div><div class="note" id="sigPlan">Entry plan unavailable until data is complete.</div></div><div class="notice">This is not a statistically validated win probability. The score is only a directional pressure summary. Do not use it alone for leveraged entries.</div></section>
+<section id="help" class="hidden"><div class="section">Connection and data status</div><div class="card note" id="health">Connecting…</div><div class="section">Important data limitations</div><div class="card note">This free version connects to Binance and Bybit public linear perpetual market feeds. Bybit OI history is sampled with ticker refreshes; Binance OI snapshots are collected across the 100-coin list with prioritized concurrent requests; trades stream live. 5-minute rolling CVD resets when this page reloads. Binance USD-M trade stream uses the current /market routed endpoint; if trade flow is absent, no flow-based setup is approved. The scanner covers a fixed list of 100 USDT perpetual symbols; availability can differ by exchange. No liquidation heatmap, global long/short ratio or full cross-exchange aggregated history yet. No API keys or trading permissions are requested.</div><div class="notice">If a metric is blank, check this tab for its individual connection or REST error. Mobile browsers may pause connections when the page is in the background.</div></section>
+<div class="footer">Futures Radar v4.2 · All Factors · Repaired WebSocket route · No exchange login or trading permissions · Not financial advice.</div>
+</main>
+<script>
+const coins=['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','DOGEUSDT','ADAUSDT','AVAXUSDT','LINKUSDT','TRXUSDT','DOTUSDT','LTCUSDT','BCHUSDT','NEARUSDT','UNIUSDT','APTUSDT','SUIUSDT','ETCUSDT','FILUSDT','ARBUSDT','OPUSDT','ATOMUSDT','INJUSDT','SEIUSDT','TIAUSDT','RUNEUSDT','FETUSDT','RENDERUSDT','IMXUSDT','STXUSDT','MKRUSDT','AAVEUSDT','CRVUSDT','LDOUSDT','PENDLEUSDT','JUPUSDT','WIFUSDT','BONKUSDT','PEPEUSDT','FLOKIUSDT','SHIBUSDT','TONUSDT','XLMUSDT','HBARUSDT','VETUSDT','ALGOUSDT','EGLDUSDT','ICPUSDT','THETAUSDT','GRTUSDT','FTMUSDT','MANAUSDT','SANDUSDT','AXSUSDT','GALAUSDT','ENJUSDT','CHZUSDT','DYDXUSDT','GMXUSDT','SNXUSDT','COMPUSDT','1INCHUSDT','ZECUSDT','DASHUSDT','XMRUSDT','KASUSDT','TAOUSDT','JASMYUSDT','PYTHUSDT','STRKUSDT','BLURUSDT','WLDUSDT','NOTUSDT','TURBOUSDT','BOMEUSDT','MEWUSDT','ETHFIUSDT','AEVOUSDT','ZROUSDT','ONDOUSDT','ENAUSDT','USUALUSDT','MORPHOUSDT','SAFEUSDT','ENSUSDT','QNTUSDT','NEOUSDT','IOTAUSDT','FLOWUSDT','ROSEUSDT','KAVAUSDT','MINAUSDT','CELOUSDT','ZILUSDT','QTUMUSDT','POLUSDT','BSVUSDT','XTZUSDT','LPTUSDT','YFIUSDT'];
+const S={bnValid:null,bnUnsupported:[],oiBusy:false,oiDone:0,oiTotal:0,oiStarted:false,oiLastComplete:0,wsRef:{bn:null,by:null},retry:{bn:null,by:null},retryDelay:{bn:2000,by:2000},heartbeat:null,bnTicker:{},bnMark:{},bnOi:{},byTicker:{},flow:{bn:{},by:{}},tape:{bn:{},by:{}},oiHistory:{bn:{},by:{}},ws:{bn:false,by:false},msg:{bn:0,by:0},lastMsg:{bn:0,by:0},lastFrame:{bn:'none',by:'none'},bnFallback:null,bnPrimaryOpen:false,bnPrimaryTradeAt:0,errors:[],selected:'BTCUSDT',klines:{},autoBusy:false,autoLast:0,autoResult:null,autoTimer:null};
+const $=x=>document.getElementById(x), money=x=>Number.isFinite(+x)?'$'+(+x).toLocaleString(undefined,{maximumFractionDigits:2}):'—',num=x=>Number.isFinite(+x)?(+x).toLocaleString(undefined,{maximumFractionDigits:3}):'—',pct=x=>Number.isFinite(+x)?((x>=0?'+':'')+(+x).toFixed(2)+'%'):'—';
+function flow(ex,s){return S.flow[ex][s]||(S.flow[ex][s]={buy:0,sell:0,buyN:0,sellN:0})}
+function combined(s){let a=flow('bn',s),b=flow('by',s);return {buy:a.buy+b.buy,sell:a.sell+b.sell,buyN:a.buyN+b.buyN,sellN:a.sellN+b.sellN}}
+function recentFlow(s,windowMs=300000){let out={buy:0,sell:0,buyN:0,sellN:0},cut=Date.now()-windowMs;for(let ex of ['bn','by']){let a=S.tape[ex][s]||[];while(a.length&&a[0].time<cut)a.shift();for(let t of a){out[t.side==='Buy'?'buy':'sell']+=t.value;out[t.side==='Buy'?'buyN':'sellN']++}}return out}
+function logError(x){S.errors.push(new Date().toLocaleTimeString()+' '+x);if(S.errors.length>30)S.errors.shift()}
+function pushOi(ex,s,value){let h=S.oiHistory[ex][s]||(S.oiHistory[ex][s]=[]);h.push({v:value,time:Date.now()});while(h.length>100)h.shift()}
+function oiDelta(ex,s,minutes){let h=S.oiHistory[ex][s]||[];if(h.length<2)return null;let now=h[h.length-1],target=now.time-minutes*60000,old=null;for(let i=h.length-1;i>=0;i--){if(h[i].time<=target){old=h[i];break}}if(!old)return null;return old.v?((now.v-old.v)/old.v)*100:null}
+function deltaText(x){return x===null?'Collecting…':(x>=0?'+':'')+x.toFixed(3)+'%'}
+function status(){
+ let n=Number(S.ws.bn)+Number(S.ws.by);
+ const connecting=[S.wsRef.bn,S.wsRef.by].some(w=>w&&w.readyState===WebSocket.CONNECTING);
+ $('status').textContent=n===2?'LIVE · 2 EXCHANGES':n===1?'PARTIAL · 1 EXCHANGE':connecting?'CONNECTING':'DISCONNECTED';
+ $('status').className='status'+(n?' ok':'');
+}
+async function get(url){let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+function init(){['pick','sigPick'].forEach(id=>coins.forEach(s=>{let o=document.createElement('option');o.value=s;o.textContent=s.replace('USDT','');$(id).appendChild(o)}))}
+function addTrade(ex,s,side,price,qty){let z=flow(ex,s),v=Number(price)*Number(qty);if(!Number.isFinite(v)||v<=0)return;if(side==='Buy'){z.buy+=v;z.buyN++}else if(side==='Sell'){z.sell+=v;z.sellN++}else return;let tape=S.tape[ex][s]||(S.tape[ex][s]=[]);tape.push({side,value:v,time:Date.now()});while(tape.length>2500)tape.shift();S.msg[ex]++;S.lastMsg[ex]=Date.now();if(ex==='bn')S.bnPrimaryTradeAt=Date.now();renderFlow()}
+function scheduleReconnect(ex,fn){
+ if(S.retry[ex])return;
+ const wait=S.retryDelay[ex];
+ S.retryDelay[ex]=Math.min(wait*1.7,30000);
+ S.retry[ex]=setTimeout(()=>{S.retry[ex]=null;fn()},wait);
+ status();renderHealth();
+}
+function connectBinance(){
+ if(!navigator.onLine)return;
+ const old=S.wsRef.bn;
+ if(old&&(old.readyState===WebSocket.OPEN||old.readyState===WebSocket.CONNECTING))return;
+ try{
+  const streams=coins.filter(s=>!S.bnValid||S.bnValid.has(s)).map(s=>s.toLowerCase()+'@aggTrade');
+  const ws=new WebSocket('wss://fstream.binance.com/market/stream?streams='+streams.join('/'));
+  S.wsRef.bn=ws;
+  ws.onopen=()=>{if(S.wsRef.bn!==ws)return;S.bnPrimaryOpen=true;S.ws.bn=true;S.retryDelay.bn=2000;status();renderHealth()};
+  ws.onclose=()=>{if(S.wsRef.bn!==ws)return;S.wsRef.bn=null;S.bnPrimaryOpen=false;S.ws.bn=!!(S.bnFallback&&S.bnFallback.readyState===WebSocket.OPEN);status();renderHealth();scheduleReconnect('bn',connectBinance)};
+  ws.onerror=()=>{if(S.wsRef.bn!==ws)return;logError('Binance combined WebSocket error');try{ws.close()}catch(_){}};
+  ws.onmessage=e=>{
+   if(S.wsRef.bn!==ws)return;
+   try{let packet=JSON.parse(e.data),d=packet.data;S.lastFrame.bn=packet.stream||d?.e||'frame received';
+    if(d&&d.e==='aggTrade'){if(d.s==='BTCUSDT'&&S.bnFallback){try{S.bnFallback.close()}catch(_){}S.bnFallback=null}addTrade('bn',d.s,d.m?'Sell':'Buy',d.p,d.q)}
+    else if(d&&d.code)logError('Binance stream '+d.code+': '+d.msg);
+   }catch(err){logError('Binance trade parse: '+err.message)}
+   renderHealth();
+  };
+ }catch(err){logError('Binance connect: '+err.message);scheduleReconnect('bn',connectBinance)}
+}
+function connectBybit(){
+ if(!navigator.onLine)return;
+ const old=S.wsRef.by;
+ if(old&&(old.readyState===WebSocket.OPEN||old.readyState===WebSocket.CONNECTING))return;
+ try{
+  const ws=new WebSocket('wss://stream.bybit.com/v5/public/linear');
+  S.wsRef.by=ws;
+  ws.onopen=()=>{
+   if(S.wsRef.by!==ws)return;
+   S.ws.by=true;S.retryDelay.by=2000;
+   const topics=coins.map(s=>'publicTrade.'+s);
+   topics.forEach((topic,i)=>{if(i%10===0)setTimeout(()=>{if(S.wsRef.by===ws&&ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify({op:'subscribe',args:topics.slice(i,i+10)}))},Math.floor(i/10)*180)});
+   status();renderHealth();
+  };
+  ws.onclose=()=>{if(S.wsRef.by!==ws)return;S.wsRef.by=null;S.ws.by=false;status();renderHealth();scheduleReconnect('by',connectBybit)};
+  ws.onerror=()=>{if(S.wsRef.by!==ws)return;logError('Bybit WebSocket error');try{ws.close()}catch(_){}};
+  ws.onmessage=e=>{
+   if(S.wsRef.by!==ws)return;
+   try{let d=JSON.parse(e.data);S.lastFrame.by=d.topic||d.op||d.ret_msg||'frame received';
+    if(d.topic&&d.topic.startsWith('publicTrade.')&&Array.isArray(d.data)){let s=d.topic.split('.').pop();d.data.forEach(t=>addTrade('by',s,t.S,t.p,t.v))}
+   }catch(err){logError('Bybit trade parse: '+err.message)}
+   renderHealth();
+  };
+ }catch(err){logError('Bybit connect: '+err.message);scheduleReconnect('by',connectBybit)}
+}
+function keepBybitAlive(){
+ if(S.heartbeat)clearInterval(S.heartbeat);
+ S.heartbeat=setInterval(()=>{const ws=S.wsRef.by;if(ws&&ws.readyState===WebSocket.OPEN)try{ws.send(JSON.stringify({op:'ping'}))}catch(_){}},20000);
+}
+async function refreshRest(){
+ try{let [tick,mark]=await Promise.all([get('https://fapi.binance.com/fapi/v1/ticker/24hr'),get('https://fapi.binance.com/fapi/v1/premiumIndex')]);tick.filter(x=>coins.includes(x.symbol)).forEach(x=>S.bnTicker[x.symbol]={price:+x.lastPrice,change:+x.priceChangePercent,vol:+x.quoteVolume,time:Date.now()});mark.filter(x=>coins.includes(x.symbol)).forEach(x=>S.bnMark[x.symbol]={price:+x.markPrice,funding:+x.lastFundingRate,next:+x.nextFundingTime,time:Date.now()});S.errors=S.errors.filter(x=>!x.startsWith('Binance REST'));}catch(e){logError('Binance REST: '+e.message)}
+ try{let d=await get('https://api.bybit.com/v5/market/tickers?category=linear');(d.result.list||[]).filter(x=>coins.includes(x.symbol)).forEach(x=>S.byTicker[x.symbol]={price:+x.lastPrice,change:+x.price24hPcnt*100,vol:+x.turnover24h,oi:+x.openInterest,funding:+x.fundingRate,time:Date.now()});(d.result.list||[]).filter(x=>coins.includes(x.symbol)&&Number.isFinite(+x.openInterest)).forEach(x=>pushOi('by',x.symbol,+x.openInterest));S.errors=S.errors.filter(x=>!x.startsWith('Bybit REST'));}catch(e){logError('Bybit REST: '+e.message)}
+ render();
+}
+async function loadBinanceSymbols(){
+ if(S.bnValid)return S.bnValid;
+ const info=await get('https://fapi.binance.com/fapi/v1/exchangeInfo');
+ S.bnValid=new Set((info.symbols||[]).filter(x=>x.status==='TRADING'&&x.contractType==='PERPETUAL'&&x.quoteAsset==='USDT').map(x=>x.symbol));
+ S.bnUnsupported=coins.filter(s=>!S.bnValid.has(s));
+ return S.bnValid;
+}
+async function refreshOi(){
+ if(S.oiBusy)return;
+ S.oiBusy=true;S.oiDone=0;
+ try{
+  const valid=await loadBinanceSymbols();
+  const selected=S.selected||'BTCUSDT';
+  const targets=[...new Set(['BTCUSDT',selected,...coins])].filter(s=>valid.has(s));
+  S.oiTotal=targets.length;
+  let next=0;
+  async function worker(){
+   while(next<targets.length){
+    const s=targets[next++];
+    try{
+     const x=await get('https://fapi.binance.com/fapi/v1/openInterest?symbol='+s);
+     const v=+x.openInterest,old=S.bnOi[s]?.contracts;
+     if(Number.isFinite(v)&&v>0){S.bnOi[s]={contracts:v,time:Date.now(),previous:old};pushOi('bn',s,v);}
+    }catch(e){logError('Binance OI '+s+': '+e.message)}
+    S.oiDone++;
+    renderHealth();
+    await new Promise(r=>setTimeout(r,35));
+   }
+  }
+  await Promise.all(Array.from({length:12},worker));
+ }catch(e){logError('Binance exchange symbol check: '+e.message)}
+ finally{S.oiBusy=false;S.oiLastComplete=Date.now();render();renderHealth()}
+}
+function renderFlow(){let z=recentFlow('BTCUSDT'),bn=recentFlow('BTCUSDT');let buy=z.buy,sell=z.sell;$('buy').textContent=money(buy);$('sell').textContent=money(sell);$('buyCount').textContent='Trades: '+z.buyN.toLocaleString();$('sellCount').textContent='Trades: '+z.sellN.toLocaleString();$('cvd').textContent=money(buy-sell);$('cvd').className='value '+(buy>=sell?'up':'down');$('ratio').textContent=sell?(buy/sell).toFixed(2)+' : 1':'—';let bnb=recentFlowExchange('bn','BTCUSDT'),byb=recentFlowExchange('by','BTCUSDT');$('flowBreakdown').textContent='Last 5m · Binance: '+money(bnb.buy)+' buy / '+money(bnb.sell)+' sell ('+(bnb.buyN+bnb.sellN)+' trades) · Bybit: '+money(byb.buy)+' buy / '+money(byb.sell)+' sell ('+(byb.buyN+byb.sellN)+' trades)'}
+function recentFlowExchange(ex,s,windowMs=300000){let out={buy:0,sell:0,buyN:0,sellN:0},cut=Date.now()-windowMs,a=S.tape[ex][s]||[];while(a.length&&a[0].time<cut)a.shift();for(let t of a){out[t.side==='Buy'?'buy':'sell']+=t.value;out[t.side==='Buy'?'buyN':'sellN']++}return out}
+function choose(s){S.selected=s;$('pick').value=s;$('sigPick').value=s;render()}
+function render(){
+ let t=S.bnTicker.BTCUSDT||{},m=S.bnMark.BTCUSDT||{},o=S.bnOi.BTCUSDT||{},b=S.byTicker.BTCUSDT||{};
+ $('btcPrice').textContent=money(m.price||t.price);$('btcChange').textContent=pct(t.change)+' · 24h';$('btcChange').className='small '+(t.change>=0?'up':'down');$('btcVol').textContent=money(t.vol);
+ $('btcOi').textContent=o.contracts?num(o.contracts)+' BTC · '+money(o.contracts*(m.price||t.price||0)):'—';$('btcOiTime').textContent='Binance OI '+(o.time?new Date(o.time).toLocaleTimeString():'pending')+' · Bybit '+(b.oi?num(b.oi):'—');
+ $('oi1').textContent=deltaText(oiDelta('bn','BTCUSDT',1));$('oi5').textContent=deltaText(oiDelta('bn','BTCUSDT',5));$('oi15').textContent=deltaText(oiDelta('bn','BTCUSDT',15));$('byoi5').textContent=deltaText(oiDelta('by','BTCUSDT',5));
+ $('btcFunding').textContent='BN '+(Number.isFinite(m.funding)?(m.funding*100).toFixed(5)+'%':'—')+' · BY '+(Number.isFinite(b.funding)?(b.funding*100).toFixed(5)+'%':'—');$('fundingTime').textContent='Latest REST snapshot';
+ let s=S.selected,a=S.bnTicker[s]||{},mm=S.bnMark[s]||{},oo=S.bnOi[s]||{};$('pPrice').textContent=money(mm.price||a.price);$('pChange').textContent=pct(a.change);$('pChange').className=a.change>=0?'up':'down';$('pOi').textContent=oo.contracts?num(oo.contracts)+' contracts':'—';$('pFunding').textContent=Number.isFinite(mm.funding)?(mm.funding*100).toFixed(5)+'%':'—';$('pTime').textContent='BN trade msgs '+(combined(s).buyN+combined(s).sellN)+' · Bybit price '+money(S.byTicker[s]?.price);$('coinStatus').textContent=(S.ws.bn?'BN trades ':'')+(S.ws.by?'BY trades':'')||'REST only';
+ $('exchangeRows').innerHTML='';[['Binance',t.price,o.contracts,m.funding,S.msg.bn],['Bybit',b.price,b.oi,b.funding,S.msg.by]].forEach(r=>{let tr=document.createElement('tr');tr.innerHTML='<td>'+r[0]+'</td><td>'+money(r[1])+'</td><td>'+num(r[2])+'</td><td>'+(Number.isFinite(r[3])?(r[3]*100).toFixed(5)+'%':'—')+'</td><td>'+r[4].toLocaleString()+'</td>';$('exchangeRows').appendChild(tr)});
+ renderRows();renderSignal();renderHealth();
+}
+function renderRows(){let q=$('filter').value.toUpperCase();$('rows').innerHTML='';coins.filter(s=>s.includes(q)).forEach(s=>{let t=S.bnTicker[s]||{},m=S.bnMark[s]||{},o=S.bnOi[s]||{},b=S.byTicker[s]||{},tr=document.createElement('tr');if(s===S.selected)tr.className='selected';tr.innerHTML='<td class="coin">'+s.replace('USDT','')+'</td><td>'+money(m.price||t.price)+'</td><td class="'+(t.change>=0?'up':'down')+'">'+pct(t.change)+'</td><td>'+(o.contracts?money(o.contracts*(m.price||t.price||0)):'—')+'</td><td>'+(Number.isFinite(m.funding)?(m.funding*100).toFixed(4)+'%':'—')+'</td><td>'+money(b.price)+'</td>';tr.onclick=()=>choose(s);$('rows').appendChild(tr)})}
+function candleBias(rows){
+ if(!Array.isArray(rows)||rows.length<35)return {side:'WAIT',ready:false,why:'Candles incomplete',close:null,atr:null,high:null,low:null,volOk:false};
+ const a=rows.slice(0,-1),last=a[a.length-1],closes=a.map(x=>+x[4]),cl=closes.at(-1),op=+last[1];
+ const ema=(arr,n)=>{let k=2/(n+1),v=arr.slice(0,n).reduce((x,y)=>x+y,0)/n;for(let i=n;i<arr.length;i++)v=arr[i]*k+v*(1-k);return v};
+ const e9=ema(closes.slice(-30),9),e20=ema(closes.slice(-30),20),e12=ema(closes.slice(-30),12),e26=ema(closes.slice(-30),26),macd=e12-e26,macdPrev=ema(closes.slice(0,-1).slice(-30),12)-ema(closes.slice(0,-1).slice(-30),26);
+ let gains=0,losses=0;for(let i=closes.length-14;i<closes.length;i++){let d=closes[i]-closes[i-1];if(d>0)gains+=d;else losses-=d}const rs=losses?gains/losses:99,rsi=100-100/(1+rs);
+ const tr=[];for(let i=Math.max(1,a.length-15);i<a.length;i++){let h=+a[i][2],l=+a[i][3],pc=+a[i-1][4];tr.push(Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc)))}const atr=tr.reduce((x,y)=>x+y,0)/tr.length;
+ const vols=a.slice(-21,-1).map(x=>+x[5]),avg=vols.reduce((x,y)=>x+y,0)/Math.max(1,vols.length),volOk=+last[5]>=avg*1.15;
+ const vwapRows=a.slice(-20);let pv=0,vv=0;for(const x of vwapRows){let v=+x[5],typ=(+x[2]+ +x[3]+ +x[4])/3;pv+=typ*v;vv+=v}const vwap=vv?pv/vv:null;
+ const up=cl>e9&&e9>e20&&macd>0&&macd>=macdPrev&&cl>(vwap||0)&&rsi>=50&&rsi<75;
+ const down=cl<e9&&e9<e20&&macd<0&&macd<=macdPrev&&cl<(vwap||Infinity)&&rsi<=50&&rsi>25;
+ const side=up?'LONG':down?'SHORT':'WAIT';
+ return {side,ready:Number.isFinite(cl)&&atr>0&&Number.isFinite(rsi)&&Number.isFinite(macd)&&vwap!==null,close:cl,atr,high:Math.max(...a.slice(-12).map(x=>+x[2])),low:Math.min(...a.slice(-12).map(x=>+x[3])),volOk,rsi,macd,vwap,e9,e20,why:side==='WAIT'?'Indicators not aligned':'EMA + MACD + RSI + VWAP aligned'};
+}
+async function fetchTf(symbol,interval){
+ const key=symbol+'_'+interval,old=S.klines[key];if(old&&Date.now()-old.time<45000)return old;
+ const rows=await get('https://fapi.binance.com/fapi/v1/klines?symbol='+symbol+'&interval='+interval+'&limit=35');
+ if(!Array.isArray(rows)||rows.length<25)throw Error('Insufficient '+interval+' candles');
+ const out={rows,time:Date.now(),bias:candleBias(rows)};S.klines[key]=out;return out;
+}
+function fresh(obj,maxAge=90000){return !!obj&&Date.now()-obj.time<=maxAge}
+function scoreCoin(s){
+ const t=S.bnTicker[s],m=S.bnMark[s],o=S.bnOi[s],by=S.byTicker[s],z=recentFlow(s),bnOi=oiDelta('bn',s,5),byOi=oiDelta('by',s,5);
+ const oiSource=bnOi!==null&&fresh(o,150000)?'Binance':byOi!==null&&fresh(by,45000)?'Bybit':null,oi=oiSource==='Binance'?bnOi:oiSource==='Bybit'?byOi:null;
+ const priceFresh=fresh(t,90000)&&fresh(m,90000),flowN=z.buyN+z.sellN,flowReady=flowN>=20,fundingReady=Number.isFinite(m?.funding)&&fresh(m,90000),volumeReady=Number.isFinite(t?.vol)&&t.vol>0;
+ if(!priceFresh||!volumeReady||!fundingReady||oiSource===null||!flowReady)return {symbol:s,ready:false,score:0,why:'Incomplete core market data'};
+ const flowRatio=z.sell?z.buy/z.sell:0;let dir=flowRatio>1.08?1:flowRatio<1/1.08?-1:0;
+ let score=0,parts={flow:0,oi:0,funding:0,volume:0};
+ parts.flow=dir?15:0;score+=parts.flow;
+ parts.oi=oi>.03?15:oi<-.03?8:4;score+=parts.oi;
+ parts.funding=Math.abs(m.funding)<.0008?5:2;score+=parts.funding;
+ parts.volume=Math.min(10,Math.log10(Math.max(1,t.vol))*0.8);score+=parts.volume;
+ return {symbol:s,ready:true,score,pressure:dir>0?'LONG':dir<0?'SHORT':'WAIT',price:m.price||t.price,flow:z,oi,oiSource,funding:m.funding,volume:t.vol,parts};
+}
+async function updateAutoScan(){
+ if(S.autoBusy)return;S.autoBusy=true;$('autoUpdated').textContent='Scanning 100 coins · ranking data-complete candidates…';
+ try{
+  const ranked=coins.map(scoreCoin).filter(x=>x.ready&&x.pressure!=='WAIT').sort((a,b)=>b.score-a.score||b.volume-a.volume).slice(0,12);
+  // Warm candle cache for top liquid symbols even while the 5m OI history is still building.
+  const warm=coins.filter(s=>fresh(S.bnTicker[s],90000)&&Number.isFinite(S.bnTicker[s]?.vol)&&S.bnTicker[s].vol>0)
+    .sort((a,b)=>(S.bnTicker[b]?.vol||0)-(S.bnTicker[a]?.vol||0)).slice(0,3);
+  await Promise.all(warm.map(async s=>{try{await Promise.all([fetchTf(s,'5m'),fetchTf(s,'15m'),fetchTf(s,'1h')]);}catch(e){logError('Candle warm-up '+s+': '+e.message)}}));
+  // Full entry approval still requires complete trade-flow, OI, three timeframes and order-book checks.
+  let idx=0;async function worker(){while(idx<ranked.length){let c=ranked[idx++];try{let [a,b,d,depth]=await Promise.all([fetchTf(c.symbol,'5m'),fetchTf(c.symbol,'15m'),fetchTf(c.symbol,'1h'),get('https://fapi.binance.com/fapi/v1/depth?symbol='+c.symbol+'&limit=20')]);c.tf={m5:a.bias,m15:b.bias,h1:d.bias};const bids=(depth.bids||[]).reduce((v,x)=>v+(+x[0])*(+x[1]),0),asks=(depth.asks||[]).reduce((v,x)=>v+(+x[0])*(+x[1]),0),imb=bids+asks?(bids-asks)/(bids+asks):0;c.bookImbalance=imb;c.bookReady=bids>0&&asks>0;
+ c.shortAligned=a.bias.ready&&b.bias.ready&&a.bias.side===c.pressure&&b.bias.side===c.pressure;c.allAligned=c.shortAligned&&d.bias.ready&&d.bias.side===c.pressure;c.agrees=[a.bias,b.bias,d.bias].filter(x=>x.side===c.pressure).length;
+ const technicalSide=a.bias.side===b.bias.side&&b.bias.side===d.bias.side?a.bias.side:'WAIT';c.technical=technicalSide;c.score=Math.min(100,c.score+(c.agrees===3?20:c.agrees===2?12:0)+(a.bias.volOk?3:0)+(b.bias.volOk?2:0)+(Math.sign(imb)=== (c.pressure==='LONG'?1:-1)?10:0));c.parts={...c.parts,trend:c.agrees===3?20:c.agrees===2?12:0,orderbook:Math.sign(imb)===(c.pressure==='LONG'?1:-1)?10:0,indicators:10};c.entry=a.bias.close;c.atr=a.bias.atr;c.high=a.bias.high;c.low=a.bias.low;c.rsi=a.bias.rsi;c.vwap=a.bias.vwap;c.macd=a.bias.macd;
+ }catch(e){c.tf=null;c.bookReady=false;c.why='Timeframe/order-book data incomplete';}}}
+  await Promise.all(Array.from({length:4},worker));
+  const eligible=ranked.filter(c=>c.shortAligned&&c.allAligned&&c.bookReady&&c.tf&&c.tf.m5.ready&&c.tf.m15.ready&&c.tf.h1.ready&&c.technical===c.pressure).sort((a,b)=>b.score-a.score||b.volume-a.volume);
+  let best=eligible[0]||null;S.autoResult=best;S.autoLast=Date.now();
+  if(best){if(S.selected!==best.symbol)choose(best.symbol);renderAuto(best)}else renderAuto(null);
+ }catch(e){logError('Automatic scan: '+e.message);renderAuto(null)}
+ finally{S.autoBusy=false;$('autoUpdated').textContent='Last scan: '+new Date().toLocaleTimeString()+' · candidates checked '+rankedCount()+' · final approval requires 5m/15m/1h + indicators + order book alignment';renderHealth()}
+}
+function rankedCount(){return coins.filter(s=>scoreCoin(s).ready&&scoreCoin(s).pressure!=='WAIT').length}
+function renderAuto(c){
+ const aligned=!!(c&&c.allAligned),side=aligned?c.pressure:'WAIT';
+ $('autoCoin').textContent=c?c.symbol.replace('USDT','')+' / USDT':'NO CLEAR SETUP';$('autoSide').textContent=side;$('autoSide').className='pill '+(side==='LONG'?'up':side==='SHORT'?'down':'warn');
+ $('autoReason').textContent=c?(c.allAligned?'5m + 15m + 1h '+c.pressure+' · EMA/MACD/RSI/VWAP + order book confirmed · '+c.oiSource+' OI':'Timeframe confirmation pending'):'No coin passed all-factor data and confirmation checks';$('autoScore').textContent=c?Math.round(c.score)+' / 100':'— / 100';$('autoFactors').textContent=c?'Factors: flow '+c.parts.flow+'/15 · OI '+c.parts.oi+'/15 · funding '+c.parts.funding+'/5 · volume '+Math.round(c.parts.volume)+'/10 · trend '+c.parts.trend+'/20 · order book '+c.parts.orderbook+'/10 · indicators EMA/RSI/MACD/VWAP confirmed · ATR '+money(c.atr):'No candidate passed strict all-factor checks. WAIT is intentional.';
+ [['tf5',c?.tf?.m5?.side],['tf15',c?.tf?.m15?.side],['tf60',c?.tf?.h1?.side]].forEach(([id,v])=>{$(id).textContent=v||'WAIT';$(id).className=v==='LONG'?'up':v==='SHORT'?'down':'warn'});
+ if(aligned&&c.entry&&c.atr){let risk=c.atr*1.2,sgn=c.pressure==='LONG'?1:-1,fmt=x=>'$'+x.toLocaleString(undefined,{maximumFractionDigits:6});$('planEntry').textContent=fmt(c.entry);$('planSL').textContent=fmt(c.entry-sgn*risk);$('planTP1').textContent=fmt(c.entry+sgn*risk);$('planTP2').textContent=fmt(c.entry+sgn*risk*2);$('planTP3').textContent=fmt(c.entry+sgn*risk*3);$('planRR').textContent='1:1 · 1:2 · 1:3';$('planNote').textContent='All 3 closed-candle timeframes aligned. ATR-based reference levels only; not an executable entry. Confirm spread, fees and structure.';
+  const near=c.pressure==='LONG'?c.high:c.low;$('autoWarning').textContent=(c.tf.m5.volOk?'5m volume expansion detected. ':'5m volume expansion not confirmed. ')+(c.pressure==='LONG'?'Nearby 12-candle high: ':'Nearby 12-candle low: ')+fmt(near)+'. A wick beyond a level followed by a close back inside can warn of a fake breakout. Order-book imbalance: '+(c.bookImbalance*100).toFixed(1)+'%. This is live depth snapshot, not a liquidation heatmap.';
+ }else if(c){$('planEntry').textContent=$('planSL').textContent=$('planTP1').textContent=$('planTP2').textContent=$('planTP3').textContent=$('planRR').textContent='—';$('planNote').textContent='Potential '+c.pressure+' candidate only. 1h is not aligned, so no entry plan is approved.';$('autoWarning').textContent='WAIT — 5m and 15m agree, but 1h confirmation is '+c.tf.h1.side+'. No entry plan until all 3 timeframes align.';
+ }else{$('planEntry').textContent=$('planSL').textContent=$('planTP1').textContent=$('planTP2').textContent=$('planTP3').textContent=$('planRR').textContent='—';$('planNote').textContent='No plan: market data or timeframe confirmation is incomplete.';$('autoWarning').textContent='WAIT — incomplete or conflicting data. No entry plan is being issued.'}
+}
+function renderSignal(){
+ let s=$('sigPick').value||'BTCUSDT',t=S.bnTicker[s]||{},z=recentFlow(s),m=S.bnMark[s]||{},o=S.bnOi[s]||{},score=0,ev=[],flowReady=z.buyN+z.sellN>=20,d5=oiDelta('bn',s,5),byD5=oiDelta('by',s,5),oiSource=d5!==null?'Binance':byD5!==null?'Bybit':null,oiValue=d5!==null?d5:byD5,oiReady=oiValue!==null;
+ // Intraday pressure comes from recent trades and OI; 24h change is context only, not a directional vote.
+ if(flowReady){if(z.buy>z.sell*1.08){score+=2;ev.push('Last 5m: aggressive buyers clearly lead')}else if(z.sell>z.buy*1.08){score-=2;ev.push('Last 5m: aggressive sellers clearly lead')}else ev.push('Last 5m: buyer/seller flow is balanced')}else ev.push('Trade sample is too small for a reliable flow vote');
+ if(oiReady){if(oiValue>0.05){score+=1;ev.push(oiSource+' OI increased '+oiValue.toFixed(3)+'% over ~5m: positions are being added')}else if(oiValue<-.05){score-=1;ev.push(oiSource+' OI decreased '+oiValue.toFixed(3)+'% over ~5m: positions are being closed')}else ev.push(oiSource+' OI nearly unchanged over ~5m')}else ev.push('5m OI comparison is still collecting');
+ if(Number.isFinite(t.change))ev.push('24h price change '+pct(t.change)+' (context only; not counted as an intraday signal)');
+ if(Number.isFinite(m.funding)){if(m.funding>.0003)ev.push('Funding positive/elevated: long crowding risk; not a buy signal');else if(m.funding<-.0003)ev.push('Funding negative/elevated: short crowding risk; not a sell signal');else ev.push('Funding near neutral')}
+ let ready=flowReady&&oiReady,dir=!ready?'Waiting for confirmation':score>=2?'Bullish pressure':score<=-2?'Bearish pressure':'Mixed / no clear edge';$('direction').textContent=dir;$('direction').className='section '+(dir==='Bullish pressure'?'up':dir==='Bearish pressure'?'down':'warn');let strength=ready?Math.min(90,50+Math.abs(score)*10):30;$('bar').style.width=strength+'%';$('bar').style.background=dir==='Bullish pressure'?'var(--green)':dir==='Bearish pressure'?'var(--red)':'var(--amber)';$('score').textContent='Directional score '+(score>0?'+':'')+score+' · data completeness '+(ready?'confirmed':'incomplete')+' · NOT win probability.';$('evidence').innerHTML=ev.map(x=>'• '+x).join('<br>')+'<br>• Last 5m CVD: '+money(z.buy-z.sell)+'<br>• Last 5m taker buy/sell: '+(z.sell?(z.buy/z.sell).toFixed(2)+' : 1':'not available')+'<br>• Binance OI: '+(o.contracts?num(o.contracts)+' contracts':'unavailable')+'<br>• Bybit funding: '+(Number.isFinite(S.byTicker[s]?.funding)?(S.byTicker[s].funding*100).toFixed(5)+'%':'unavailable');
+ let q=S.klines[s+'_5m']?.bias,r=S.klines[s+'_15m']?.bias,h=S.klines[s+'_1h']?.bias;[['sigTf5',q?.side],['sigTf15',r?.side],['sigTf60',h?.side]].forEach(([id,v])=>{$(id).textContent=v||'WAIT';$(id).className=v==='LONG'?'up':v==='SHORT'?'down':'warn'});let agree=q&&r&&h&&q.side===r.side&&r.side===h.side&&q.side!=='WAIT';$('sigFinal').textContent=agree?q.side:'WAIT';$('sigFinal').className=agree?(q.side==='LONG'?'up':'down'):'warn';$('sigPlan').textContent=agree&&q.ready?'3 timeframe trend aligned. ATR reference: '+money(q.atr)+'; entry '+money(q.close)+'. Open the Overview tab for the automatic candidate plan.':'No multi-timeframe agreement. WAIT.';
+}
+function renderHealth(){
+ const bn=S.wsRef.bn,by=S.wsRef.by;
+ const wsState=w=>!w?'offline':w.readyState===WebSocket.OPEN?'connected':w.readyState===WebSocket.CONNECTING?'connecting':'closing';
+ $('health').innerHTML='Binance WebSocket: <b class="'+(S.ws.bn?'up':'warn')+'">'+wsState(bn)+'</b><br>Binance trade messages: '+S.msg.bn+' · last '+(S.lastMsg.bn?new Date(S.lastMsg.bn).toLocaleTimeString():'none')+'<br>Bybit WebSocket: <b class="'+(S.ws.by?'up':'warn')+'">'+wsState(by)+'</b><br>Bybit trade messages: '+S.msg.by+' · last '+(S.lastMsg.by?new Date(S.lastMsg.by).toLocaleTimeString():'none')+'<br>Binance OI symbols: '+Object.keys(S.bnOi).filter(k=>S.bnOi[k].time).length+'/'+coins.length+'<br>OI collection: '+(S.oiBusy?S.oiDone+'/'+S.oiTotal+' ('+Math.round(100*S.oiDone/Math.max(1,S.oiTotal))+'%)':'idle')+'<br>Binance valid symbols: '+(S.bnValid?coins.filter(k=>S.bnValid.has(k)).length+'/100':'checking…')+' · unsupported: '+(S.bnValid?S.bnUnsupported.length:'—')+'<br>Binance/Bybit REST: '+(S.bnTicker.BTCUSDT?'ticker received':'pending')+' / '+(S.byTicker.BTCUSDT?'ticker received':'pending')+'<br>Automatic scanner: '+(S.autoBusy?'running':(S.autoLast?new Date(S.autoLast).toLocaleTimeString():'waiting'))+' · candle cache '+Object.keys(S.klines).length+'<br>Internet: '+navigator.onLine+'<br><br>Recent errors:<br>'+(S.errors.slice(-10).join('<br>')||'No recent errors recorded.')
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['home','scan','signals','help'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))});
+$('pick').onchange=e=>choose(e.target.value);$('sigPick').onchange=renderSignal;$('filter').oninput=renderRows;$('refresh').onclick=()=>{refreshRest();refreshOi()};
+init();status();renderHealth();
+loadBinanceSymbols().then(()=>connectBinance()).catch(e=>{logError('Binance symbol discovery: '+e.message);connectBinance()});
+connectBybit();keepBybitAlive();refreshRest();refreshOi();
+setInterval(refreshRest,15000);
+setInterval(refreshOi,45000);
+setTimeout(updateAutoScan,12000);
+setInterval(updateAutoScan,90000);
+setInterval(()=>{renderFlow();render()},4000);
+window.addEventListener('online',()=>{connectBinance();connectBybit();refreshRest();refreshOi()});
+window.addEventListener('offline',()=>{S.ws.bn=false;S.ws.by=false;status();renderHealth()});
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden){connectBinance();connectBybit();refreshRest();if(!S.oiBusy)refreshOi()}
+});
+</script></body></html>
